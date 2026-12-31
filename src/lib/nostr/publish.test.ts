@@ -74,7 +74,7 @@ it("全件失敗にも理由を付ける", async () => {
   for (const result of summary.results)
     expect(result).toMatchObject({
       status: "failed",
-      error: expect.any(String),
+      error: "リレーへの送信に失敗しました。時間をおいて再送してください。",
     });
 });
 
@@ -125,3 +125,35 @@ it("送信後に応答がなくても期限内に閉じる", async () => {
   expect((await pending).anySucceeded).toBe(false);
   expect(close).toHaveBeenCalledTimes(4);
 });
+
+it.each([6000, 11000])(
+  "リレーの応答が %i ms 後なら外側の10秒を期限に判定する",
+  async (delay) => {
+    vi.useFakeTimers();
+    vi.spyOn(Relay.prototype, "connect").mockResolvedValue(undefined);
+    vi.spyOn(Relay.prototype, "publish").mockImplementation(function (
+      this: Relay,
+    ) {
+      return new Promise<string>((resolve, reject) => {
+        const timeout = this.publishTimeout;
+        setTimeout(
+          () =>
+            delay < timeout
+              ? resolve("")
+              : reject(new Error("publish timed out")),
+          Math.min(delay, timeout),
+        );
+      });
+    });
+    const pending = publishEvents(events);
+    await vi.advanceTimersByTimeAsync(10000);
+    const result = await pending;
+    if (delay < 10000) expect(result.allSucceeded).toBe(true);
+    else
+      for (const relay of result.results)
+        expect(relay).toMatchObject({
+          status: "failed",
+          error: "時間内にリレーから応答がありませんでした（タイムアウト）。",
+        });
+  },
+);

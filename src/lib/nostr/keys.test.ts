@@ -25,7 +25,8 @@ it("公開鍵と秘密鍵を復元でき、バックアップに両方と注意�
     keys.nsec,
     date.toISOString(),
     "誰にも教えない",
-    "再発行できません",
+    "勝手に投稿やプロフィール変更",
+    "ログインできなくなり、再発行できません",
   ])
     expect(text.includes(part)).toBe(true);
 });

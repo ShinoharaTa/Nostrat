@@ -4,17 +4,24 @@ import { DEFAULT_RELAYS } from "./relays";
 
 type Events = readonly VerifiedEvent[];
 export interface RelayPublisher {
-  publish(url: string, events: Events, signal: AbortSignal): Promise<void>;
+  publish(
+    url: string,
+    events: Events,
+    signal: AbortSignal,
+    timeoutMs: number,
+  ): Promise<void>;
 }
 
 const defaultPublisher: RelayPublisher = {
-  async publish(url, events, signal) {
+  async publish(url, events, signal, timeoutMs) {
     const relay = new Relay(url, { enableReconnect: false });
     const close = () => relay.close();
     signal.addEventListener("abort", close, { once: true });
     try {
       await relay.connect({ abort: signal });
       signal.throwIfAborted();
+      // 接続を含む外側の期限を先に適用する。
+      relay.publishTimeout = Math.max(timeoutMs, 1000);
       await Promise.all(events.map((event) => relay.publish(event)));
     } finally {
       signal.removeEventListener("abort", close);
@@ -46,7 +53,7 @@ async function publishOne(
   });
   try {
     await Promise.race([
-      publisher.publish(url, events, controller.signal),
+      publisher.publish(url, events, controller.signal, timeoutMs),
       deadline,
     ]);
     return { url, status: "succeeded" };
@@ -55,8 +62,8 @@ async function publishOne(
       url,
       status: "failed",
       error: controller.signal.aborted
-        ? "送信がタイムアウトしました。"
-        : "リレーへの送信に失敗しました。",
+        ? "時間内にリレーから応答がありませんでした（タイムアウト）。"
+        : "リレーへの送信に失敗しました。時間をおいて再送してください。",
     };
   } finally {
     clearTimeout(timer);

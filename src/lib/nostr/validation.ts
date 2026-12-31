@@ -13,14 +13,23 @@ const fields = [
 ] as const;
 
 function validWebsite(value: string) {
-  // URL が自動で取り除く改行や制御文字も、解析前に拒否する。
-  if (/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value)) return false;
   const url = value.trim();
+  if (!url) return true;
+  if (
+    !/^https?:\/\/[^/\s\\]/i.test(url) ||
+    /[\s\\]/u.test(url) ||
+    !URL.canParse(url)
+  )
+    return false;
+  const parsed = new URL(url);
+  return !parsed.username && !parsed.password && !/^\.+$/.test(parsed.hostname);
+}
+
+function unsafeText(key: keyof Profile, raw: string) {
+  const text = key === "about" ? raw.replace(/[\r\n]/g, "") : raw;
   return (
-    !url ||
-    (/^https?:\/\/[^/\s\\]/i.test(url) &&
-      !/[\s\\]/u.test(url) &&
-      URL.canParse(url))
+    /[\p{Cc}\p{Cs}\p{Bidi_Control}]/u.test(text) ||
+    (key !== "about" && /[\p{Zl}\p{Zp}]/u.test(text))
   );
 }
 
@@ -30,12 +39,22 @@ export function validateProfile(input: Profile) {
   for (const [key, label, max] of fields) {
     const raw = input[key] ?? "";
     const value = raw.trim();
-    if (key === "name" && !value) errors.name = "名前を入力してください。";
+    if (/nsec1/i.test(raw))
+      errors[key] = "秘密鍵（nsec）は公開プロフィールに入力しないでください。";
+    else if (unsafeText(key, raw))
+      errors[key] = label + "に使用できない文字が含まれています。";
+    else if (
+      (key === "name" || key === "displayName") &&
+      /[^\p{Z}]/u.test(raw) &&
+      !/[^\p{Default_Ignorable_Code_Point}\p{Cf}\p{M}\p{Z}\u2800]/u.test(raw)
+    )
+      errors[key] = label + "には見える文字を1文字以上入力してください。";
+    else if (key === "name" && !value) errors.name = "名前を入力してください。";
     else if (Array.from(value).length > max)
       errors[key] = label + "は" + max + "文字以内で入力してください。";
     else if (key === "website" && !validWebsite(raw))
       errors.website =
-        "http:// または https:// で始まる正しいURLを入力してください。";
+        "http:// または https:// で始まる正しい URL を入力してください。";
     else if (value) profile[key] = value;
   }
   return Object.keys(errors).length
