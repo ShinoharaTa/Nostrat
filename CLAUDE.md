@@ -1,14 +1,15 @@
 # Nostrat
 
 日本語話者向けの小さな Nostr アカウント作成ウィザード。静的ファイルだけで配信し、サーバーと DB は持たない。
-公開先は `shino3.net` のサブドメインを想定。いまのトップページは準備中の仮画面。
+公開先は `shino3.net` のサブドメインを想定。
 
 ## 構成
 
 SvelteKit 2 / Svelte 5（runes）/ Vite 6 / TypeScript 5 / nostr-tools 2 / adapter-static
 
 - `src/routes/` — 画面。`+layout.ts` の `prerender = true` で全ページを静的に出力する
-- `src/lib/` — 画面から独立した処理。Nostr の処理はここに置く
+- `src/lib/` — 画面から独立した処理。Nostr の処理は `nostr/` に置く
+- `src/lib/wizard/` — ウィザードの状態（`wizard.svelte.ts`）と各ステップの部品
 - `src/styles/style.css` — 共通の CSS
 - `static/` — そのまま配信するファイル。Bootstrap 5.0.2 の CSS を同梱している
 - `build/` — ビルドの出力（git 管理外）

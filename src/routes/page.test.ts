@@ -2,8 +2,10 @@ import { render } from "svelte/server";
 import { expect, test } from "vitest";
 import Page from "./+page.svelte";
 
-test("トップページに見出しと準備中の案内が出る", () => {
+test("最初はプロフィール入力を出し、鍵はまだ作らない", () => {
   const { body } = render(Page);
-  expect(body).toContain("はじめよう！ Nostr");
-  expect(body).toContain("準備中");
+  expect(body).toContain("プロフィールを入力する");
+  expect(body).toContain("外部へ送信されません");
+  expect(body).toContain("ここではまだ公開されません");
+  expect(body).not.toMatch(/(nsec|npub)1/);
 });

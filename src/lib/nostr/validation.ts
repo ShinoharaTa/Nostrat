@@ -9,7 +9,7 @@ const fields = [
   ["name", "名前", 64],
   ["displayName", "表示名", 100],
   ["about", "自己紹介", 2000],
-  ["website", "ウェブサイト", 2048],
+  ["website", "Web サイト", 2048],
 ] as const;
 
 function validWebsite(value: string) {
