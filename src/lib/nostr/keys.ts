@@ -1,0 +1,32 @@
+import { generateSecretKey, getPublicKey } from "nostr-tools/pure";
+import { nsecEncode, npubEncode } from "nostr-tools/nip19";
+
+export function generateKeys() {
+  const secretKey = generateSecretKey();
+  const publicKey = getPublicKey(secretKey);
+  return {
+    secretKey,
+    publicKey,
+    nsec: nsecEncode(secretKey),
+    npub: npubEncode(publicKey),
+  };
+}
+
+export function createBackupText(
+  { npub, nsec }: Pick<ReturnType<typeof generateKeys>, "npub" | "nsec">,
+  createdAt: Date,
+) {
+  return [
+    "Nostr アカウントのバックアップ",
+    "作成日時（UTC）: " + createdAt.toISOString(),
+    "",
+    "公開鍵（人に教えても大丈夫です）",
+    npub,
+    "",
+    "秘密鍵（誰にも教えないでください）",
+    nsec,
+    "",
+    "秘密鍵を知っている人は、あなたのアカウントで投稿できます。",
+    "秘密鍵をなくすと再発行できません。このファイルは自分だけが見られる場所に保管してください。",
+  ].join("\n");
+}
