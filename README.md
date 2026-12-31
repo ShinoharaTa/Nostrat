@@ -36,10 +36,10 @@ npm run build
 
 ## Cloudflare Pages へのデプロイ
 
-本番ブランチを `main`、Build command を `npm run build`、Build output directory を `build`、環境変数 `NODE_VERSION` を `24` に設定します。
+本番ブランチを `main`、ビルドコマンド を `npm run build`、ビルド出力ディレクトリ を `build`、環境変数 `NODE_VERSION` を `24` に設定します。
 初回デプロイ後、プロジェクトの「カスタム ドメイン」で `nostrat.shino3.net` を追加し、画面の案内に従って DNS を設定します。
 
-ビルド時に起動スクリプトのハッシュを `build/_headers` に書き込みます。配信時に HTML を書き換える機能は無効にしてください。
+ビルド時に起動スクリプトのハッシュを `build/_headers` に書き込みます。Rocket Loader など、配信時に HTML を書き換える機能は無効にしてください。
 
 ## ライセンス
 

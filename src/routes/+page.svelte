@@ -38,6 +38,10 @@
   <meta property="og:description" content={description} />
   <meta property="og:url" content="https://nostrat.shino3.net/" />
   <meta property="og:image" content={image} />
+  <meta
+    property="og:image:alt"
+    content="Nostrat のロゴと「Nostr のアカウントを作る」の文字"
+  />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ja_JP" />

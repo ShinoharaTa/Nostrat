@@ -11,7 +11,7 @@ SvelteKit 2 / Svelte 5（runes）/ Vite 6 / TypeScript 5 / nostr-tools 2 / adapt
 - `src/lib/` — 画面から独立した処理。Nostr の処理は `nostr/` に置く
 - `src/lib/wizard/` — ウィザードの状態（`wizard.svelte.ts`）と各ステップの部品
 - `src/styles/style.css` — 共通の CSS
-- `static/` — そのまま配信するファイル。Bootstrap 5.0.2 の CSS を同梱している
+- `static/` — そのまま配信するファイル。スタイルは `src/styles/style.css` の独自 CSS のみを使う
 - `build/` — ビルドの出力（git 管理外）
 
 ## コマンド
