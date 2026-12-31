@@ -15,12 +15,42 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+button,
+input,
+textarea {
+  margin: 0;
+  font: inherit;
+}
+button:enabled {
+  cursor: pointer;
+}
+textarea {
+  resize: vertical;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 html {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
 body {
+  margin: 0;
   color: var(--ink);
   background: #fff;
   font:
@@ -283,6 +313,7 @@ button {
   background: var(--key-bg);
 }
 .secret-body {
+  margin: 0;
   padding: 6px 14px 14px;
 }
 .secret .key {
@@ -349,6 +380,9 @@ button {
   margin-top: 20px;
   font-size: 14px;
   line-height: 1.6;
+}
+.published dt {
+  font-weight: 700;
 }
 .published dd {
   margin-bottom: 8px;

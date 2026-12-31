@@ -1,0 +1,6 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' 'sha256-STARTUP_HASH'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src wss://yabu.me wss://r.kojira.io wss://relay-jp.shino3.net wss://relay.nostr.wirednet.jp
