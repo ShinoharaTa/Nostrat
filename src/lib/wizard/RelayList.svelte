@@ -5,6 +5,8 @@
   const labels = {
     sending: "送信中…",
     succeeded: "登録済み",
+    partial: "一部の情報を送信済み",
+    unknown: "確認できません",
     failed: "失敗",
   };
 </script>

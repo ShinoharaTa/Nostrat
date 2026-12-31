@@ -6,7 +6,7 @@
 
   function save() {
     try {
-      wizard.fileSaved(downloadBackup(wizard.keys!));
+      wizard.fileSaveStarted(downloadBackup(wizard.keys!));
     } catch {
       wizard.fileSaveFailed();
     }

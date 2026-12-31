@@ -1,17 +1,12 @@
 <script lang="ts">
   import { copyText } from "./browser";
+  import type { Wizard } from "./wizard.svelte";
 
-  let { npub }: { npub: string } = $props();
-  let message = $state<{ ok: boolean; text: string } | null>(null);
+  let { wizard }: { wizard: Wizard } = $props();
 
   async function copy() {
-    const ok = await copyText(npub);
-    message = {
-      ok,
-      text: ok
-        ? "公開鍵をコピーしました。"
-        : "コピーできませんでした。公開鍵を長押しし、全体を選んでコピーしてください。",
-    };
+    const { npub } = wizard.keys!;
+    wizard.publicKeyCopied(npub, await copyText(npub));
   }
 </script>
 
@@ -22,7 +17,10 @@
   </button>
 </div>
 <p class="help">アカウントの ID です。</p>
-<p class="key">{npub}</p>
-<p class={["notice", message?.ok === false && "ng"]} role="status">
-  {message?.text}
+<p class="key">{wizard.keys?.npub}</p>
+<p
+  class={["notice", wizard.publicKeyNotice?.ok === false && "ng"]}
+  role="status"
+>
+  {wizard.publicKeyNotice?.text}
 </p>

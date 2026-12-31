@@ -5,7 +5,10 @@
   import type { Wizard } from "./wizard.svelte";
 
   let { wizard }: { wizard: Wizard } = $props();
-  const failed = $derived(wizard.summary?.failedRelays.length ?? 0);
+  const total = $derived(wizard.relays.length);
+  const succeeded = $derived(
+    wizard.relays.filter((relay) => relay.status === "succeeded").length,
+  );
 </script>
 
 <h1 tabindex="-1">アカウントができました</h1>
@@ -45,18 +48,22 @@
   </p>
   <p class="help">@{wizard.profile?.name}</p>
 </div>
-<PublicKey npub={wizard.keys!.npub} />
+<PublicKey {wizard} />
 
 <SaveAgain {wizard} />
 
 <div class="after">
   <h2>
-    {failed
-      ? `${wizard.relays.length} 件中 ${wizard.relays.length - failed} 件のリレーに登録しました`
-      : `${wizard.relays.length} 件すべてのリレーに登録しました`}
+    {#if succeeded === total}
+      {total} 件すべてのリレーに登録しました
+    {:else if succeeded}
+      {total} 件中 {succeeded} 件のリレーに登録しました
+    {:else}
+      一部の情報をリレーに送信しました
+    {/if}
   </h2>
   <RelayList relays={wizard.relays} />
-  {#if failed}
+  {#if succeeded < total}
     <button
       class="text-button"
       type="button"

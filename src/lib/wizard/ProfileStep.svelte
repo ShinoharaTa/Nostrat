@@ -12,6 +12,11 @@
     form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }
 
+  function input(event: Event, field: Field) {
+    const type = (event as InputEvent).inputType ?? "";
+    wizard.handleInput(field, type.startsWith("insertFrom"));
+  }
+
   function blur(field: Field) {
     if (wizard.input[field]) wizard.checkField(field);
   }
@@ -23,7 +28,7 @@
 
 <h1 tabindex="-1">プロフィールを入力する</h1>
 <p class="intro">
-  秘密鍵はこの端末の中だけで作られ、外部へ送信されません。ここではまだ公開されません。
+  秘密鍵はこの端末の中だけで作られ、外部へ送信されません。入力したプロフィールも、ここではまだ公開されません。
 </p>
 <form bind:this={form} onsubmit={submit} novalidate>
   <div class="field">
@@ -35,7 +40,7 @@
     <input
       id="name"
       bind:value={wizard.input.name}
-      oninput={() => wizard.handleInput("name")}
+      oninput={(event) => input(event, "name")}
       onblur={() => blur("name")}
       required
       autocomplete="off"
@@ -53,7 +58,7 @@
     <input
       id="displayName"
       bind:value={wizard.input.displayName}
-      oninput={() => wizard.handleInput("displayName")}
+      oninput={(event) => input(event, "displayName")}
       onblur={() => blur("displayName")}
       autocomplete="nickname"
       enterkeyhint="next"
@@ -68,7 +73,7 @@
       id="about"
       rows="2"
       bind:value={wizard.input.about}
-      oninput={() => wizard.handleInput("about")}
+      oninput={(event) => input(event, "about")}
       onblur={() => blur("about")}
       aria-invalid={!!wizard.errors.about}
       aria-describedby="about-error"
@@ -83,7 +88,7 @@
       inputmode="url"
       placeholder="https://"
       bind:value={wizard.input.website}
-      oninput={() => wizard.handleInput("website")}
+      oninput={(event) => input(event, "website")}
       onblur={() => blur("website")}
       autocomplete="url"
       autocapitalize="none"

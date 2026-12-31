@@ -391,6 +391,11 @@ button {
 .relays .succeeded {
   color: var(--ok);
 }
+.relays .partial,
+.relays .unknown {
+  color: var(--key-ink);
+  font-weight: 700;
+}
 .relays .failed {
   color: var(--ng);
   font-weight: 700;
@@ -492,6 +497,7 @@ dialog .button + .button {
 @media (min-width: 900px) {
   .app {
     display: grid;
+    grid-template-rows: auto auto 1fr;
     grid-template-columns: 220px minmax(0, 520px);
     column-gap: 72px;
     max-width: 880px;

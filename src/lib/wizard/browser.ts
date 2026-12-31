@@ -10,7 +10,7 @@ export async function copyText(text: string) {
   }
 }
 
-/** バックアップをダウンロードし、ファイル名を返す。 */
+/** バックアップの保存を始め、ファイル名を返す。保存できたかどうかは検知できない。 */
 export function downloadBackup(keys: Parameters<typeof createBackupText>[0]) {
   const filename = `nostr-key-${keys.npub.slice(0, 12)}.txt`;
   const url = URL.createObjectURL(

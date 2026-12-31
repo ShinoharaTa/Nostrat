@@ -36,12 +36,13 @@
 
   // 手で選んでコピーした場合も、秘密鍵の全体が含まれるときだけ保存操作とみなす。
   function manualCopy() {
-    if (getSelection()?.toString().includes(keys.nsec)) wizard.secretCopied();
+    if (getSelection()?.toString().includes(keys.nsec))
+      wizard.secretCopiedByHand();
   }
 
   function save() {
     try {
-      wizard.fileSaved(downloadBackup(keys));
+      wizard.fileSaveStarted(downloadBackup(keys));
     } catch {
       wizard.fileSaveFailed();
     }
@@ -127,7 +128,7 @@
 <dl class="published">
   <dt>公開される項目</dt>
   <dd>{published}</dd>
-  <dt>送信先（国内の 4 リレー）</dt>
+  <dt>送信先（国内の 4 つのリレー）</dt>
   <dd>{wizard.relays.map((relay) => relay.host).join("、")}</dd>
 </dl>
 <p class="help">
@@ -149,7 +150,7 @@
 >
 
 <div class="after">
-  <PublicKey npub={keys.npub} />
+  <PublicKey {wizard} />
 </div>
 <div class="line">
   <button

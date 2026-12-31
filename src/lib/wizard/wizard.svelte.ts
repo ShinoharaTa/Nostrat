@@ -9,7 +9,7 @@ type Summary = Awaited<ReturnType<typeof publishEvents>>;
 export type Field = keyof Profile;
 export type RelayRow = {
   host: string;
-  status: "sending" | "succeeded" | "failed";
+  status: "sending" | Summary["results"][number]["status"];
   error?: string;
 };
 
@@ -28,7 +28,7 @@ export class Wizard {
 
   keys = $state.raw<ReturnType<typeof generateKeys> | null>(null);
   revealed = $state(false);
-  /** 秘密鍵のコピーかファイル保存が成功したか */
+  /** 秘密鍵をコピーしたか、ファイルの保存を始めたか。保存の完了は本人が確かめる */
   saved = $state(false);
   /** 本人が「保存しました」にチェックしたか */
   confirmed = $state(false);
@@ -36,11 +36,15 @@ export class Wizard {
     null,
   );
 
+  publicKeyNotice = $state.raw<{ ok: boolean; text: string } | null>(null);
+
   sending = $state(false);
   summary = $state.raw<Summary | null>(null);
   // 再送でも同じ署名済みイベントを使うため、初回送信時に 1 回だけ作る。
   #events = $state.raw<ReturnType<typeof createAccountEvents> | null>(null);
   #options: PublishOptions;
+  // 一度確かめた欄は、次の入力から毎回確かめる。
+  #checked: Partial<Record<Field, true>> = {};
 
   constructor(options: PublishOptions = {}) {
     this.#options = options;
@@ -50,22 +54,23 @@ export class Wizard {
     return this.saved && this.confirmed && !this.#events;
   }
 
-  /** 鍵を作ってから 1 件以上のリレーに登録できるまでと、送信中は離脱を警告する */
+  /** 鍵を作ってから完了画面に着くまで、離脱を警告する */
   get shouldWarnOnLeave() {
-    return this.keys !== null && (this.sending || !this.summary?.anySucceeded);
+    return this.keys !== null && this.step !== 4;
   }
 
   get relays(): RelayRow[] {
     return DEFAULT_RELAYS.map((url, i) => {
       const host = url.replace("wss://", "");
       const result = this.summary?.results[i];
-      if (result?.status === "succeeded") return { host, status: "succeeded" };
-      if (this.sending || !result) return { host, status: "sending" };
-      return { host, status: "failed", error: result.error };
+      if (!result || (this.sending && result.status !== "succeeded"))
+        return { host, status: "sending" };
+      return { host, status: result.status, error: result.error };
     });
   }
 
   checkField(field: Field) {
+    this.#checked[field] = true;
     const result = validateProfile(this.input);
     this.errors = {
       ...this.errors,
@@ -73,10 +78,17 @@ export class Wizard {
     };
   }
 
-  /** 入力中は、表示済みのエラーの更新と、秘密鍵の誤貼り付けの検出だけを行う */
-  handleInput(field: Field) {
-    if (this.errors[field] || /nsec1/i.test(this.input[field]))
-      this.checkField(field);
+  /**
+   * 入力のたびに確かめる。初めて手入力している途中の URL だけは、
+   * 必ずエラーになるので、欄を離れるまで待つ（秘密鍵の混入は待たない）。
+   */
+  handleInput(field: Field, pasted = false) {
+    const typingUrl =
+      field === "website" &&
+      !pasted &&
+      !this.#checked[field] &&
+      !/nsec1/i.test(this.input.website);
+    if (!typingUrl) this.checkField(field);
   }
 
   submitProfile() {
@@ -104,6 +116,7 @@ export class Wizard {
     this.revealed = false;
     this.saved = false;
     this.confirmed = false;
+    this.publicKeyNotice = null;
     this.notice = {
       kind: "info",
       text: "新しい鍵を作りました。もう一度保存してください。",
@@ -118,6 +131,14 @@ export class Wizard {
     };
   }
 
+  secretCopiedByHand() {
+    this.saved = true;
+    this.notice = {
+      kind: "ok",
+      text: "コピーされた内容をパスワード管理アプリなどに貼り付けて確認してください。",
+    };
+  }
+
   secretCopyFailed() {
     this.notice = {
       kind: "error",
@@ -125,11 +146,11 @@ export class Wizard {
     };
   }
 
-  fileSaved(filename: string) {
+  fileSaveStarted(filename: string) {
     this.saved = true;
     this.notice = {
       kind: "ok",
-      text: `${filename} をダウンロードしました。ファイルを開けるか確かめてください。`,
+      text: `${filename} の保存を開始しました。ファイルを開き、秘密鍵を確認してください。`,
     };
   }
 
@@ -137,6 +158,17 @@ export class Wizard {
     this.notice = {
       kind: "error",
       text: "ファイルを保存できませんでした。「コピー」を使ってください。",
+    };
+  }
+
+  /** コピーを待つ間に鍵が変わったら、古い公開鍵の結果は表示しない */
+  publicKeyCopied(npub: string, ok: boolean) {
+    if (this.keys?.npub !== npub) return;
+    this.publicKeyNotice = {
+      ok,
+      text: ok
+        ? "公開鍵をコピーしました。"
+        : "コピーできませんでした。公開鍵を長押しし、全体を選んでコピーしてください。",
     };
   }
 
@@ -150,6 +182,7 @@ export class Wizard {
     this.#events = events;
     this.revealed = false;
     this.notice = null;
+    this.publicKeyNotice = null;
     this.step = 3;
     await this.#publish(() => publishEvents(events, this.#options));
   }
@@ -174,9 +207,9 @@ export class Wizard {
     }
   }
 
-  /** 一部のリレーに失敗したまま使い始める */
+  /** 未完了のリレーを残したまま使い始める */
   finish() {
-    if (this.step === 3 && !this.sending && this.summary?.anySucceeded)
+    if (this.step === 3 && !this.sending && this.summary?.anyAccepted)
       this.step = 4;
   }
 
