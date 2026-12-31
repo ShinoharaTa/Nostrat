@@ -2,7 +2,7 @@
 
 日本語で Nostr のアカウントを作るための、小さな Web ページです。
 
-まだ開発中で、公開していません。
+公開 URL は https://nostrat.shino3.net です。
 
 ## 方針
 
@@ -33,6 +33,13 @@ npm run build
 ```
 
 `npm run build` を実行すると、配信用のファイルが `build/` に出ます。`npm run preview` で確認できます。
+
+## Cloudflare Pages へのデプロイ
+
+本番ブランチを `main`、ビルドコマンド を `npm run build`、ビルド出力ディレクトリ を `build`、環境変数 `NODE_VERSION` を `24` に設定します。
+初回デプロイ後、プロジェクトの「カスタム ドメイン」で `nostrat.shino3.net` を追加し、画面の案内に従って DNS を設定します。
+
+ビルド時に起動スクリプトのハッシュを `build/_headers` に書き込みます。Rocket Loader など、配信時に HTML を書き換える機能は無効にしてください。
 
 ## ライセンス
 
