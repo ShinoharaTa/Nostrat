@@ -1,38 +1,39 @@
-# create-svelte
+# Nostrat
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+日本語で Nostr のアカウントを作るための、小さな Web ページです。
 
-## Creating a project
+まだ開発中です。いまは準備中の画面だけで、アカウントは作れません。
 
-If you're seeing this, you've probably already done this step. Congrats!
+## 方針
 
-```bash
-# create a new project in the current directory
-npm create svelte@latest
+- 名前の入力、秘密鍵の保存、リレーへの登録までを順に案内します。
+- 静的ファイルだけで動きます。サーバーとデータベースはありません。
+- 秘密鍵はブラウザの中で作ります。外部への送信や、端末への保存はしません。
+- 外部のスクリプトやフォントは読み込みません。
+- Nostr そのものの解説は [welcome-nostr](https://welcome.nostr-jp.org) に任せます。
 
-# create a new project in my-app
-npm create svelte@latest my-app
-```
+## 開発
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Node.js 22.12 以上が必要です。
 
 ```bash
+npm ci
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+開発サーバーは `127.0.0.1` だけで待ち受けます。URL は起動時に表示されます。
 
-To create a production version of your app:
+PR を出す前に、次のコマンドが通ることを確認してください。
 
 ```bash
+npm run check
+npm run lint
+npm test
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+`npm run build` を実行すると、配信用のファイルが `build/` に出ます。`npm run preview` で確認できます。
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+## ライセンス
+
+[THE SUSHI-WARE LICENSE](./LICENSE)

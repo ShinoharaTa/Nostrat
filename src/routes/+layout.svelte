@@ -1,5 +1,8 @@
-<slot />
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import "../styles/style.css";
 
-<script>
-  import '../styles/style.scss';
+  let { children }: { children: Snippet } = $props();
 </script>
+
+{@render children()}
