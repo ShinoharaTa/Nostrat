@@ -20,5 +20,11 @@ test("nostr-tools で鍵の生成・変換・署名ができる", () => {
     secretKey,
   );
   expect(event.pubkey).toBe(getPublicKey(secretKey));
-  expect(verifyEvent(event)).toBe(true);
+
+  // finalizeEvent は検証済みの印を付け、verifyEvent はそれを見て計算を省く。
+  // structuredClone で印を落とし、実際に署名を検証させる
+  expect(verifyEvent(structuredClone(event))).toBe(true);
+  expect(verifyEvent({ ...structuredClone(event), content: "改ざん" })).toBe(
+    false,
+  );
 });

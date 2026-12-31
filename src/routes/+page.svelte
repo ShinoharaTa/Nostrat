@@ -9,5 +9,5 @@
 <main class="page px-4 pt-5">
   <h1 class="text-center mb-4">はじめよう！ Nostr</h1>
   <p>日本語で Nostr のアカウントを作るためのページです。</p>
-  <p>いまは準備中のため、アカウントはまだ作れません。</p>
+  <p>現在準備中のため、まだアカウントを作れません。</p>
 </main>
